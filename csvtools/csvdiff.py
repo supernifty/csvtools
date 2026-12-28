@@ -29,22 +29,14 @@ def main(f1_fn, f2_fn, ofh, key, delimiter):
   missing = 0
   diffs = 0
   for i, r in enumerate(f2):
-    if key == 'index' and i in r1:
-      seen.add(i)
-      for c in r:
-        if c in r1[i]:
-          if r[c] != r1[i][c]:
-            r[c] = "[{} vs {}]".format(r1[i][c], r[c])
-            diffs += 1
-      odw.writerow(r)
-      continue
-    if r[key] in r1:
-      seen.add(key)
+    row_key = i if key == 'index' else r[key]
+    if row_key in r1:
+      seen.add(row_key)
       # compare intersecting columns
       for c in r:
-        if c in r1[r[key]]:
-          if r[c] != r1[r[key]][c]:
-            r[c] = "[{} vs {}]".format(r1[r[key]][c], r[c])
+        if c in r1[row_key]:
+          if r[c] != r1[row_key][c]:
+            r[c] = "[{} vs {}]".format(r1[row_key][c], r[c])
             diffs += 1
     else:
       missing += 1
