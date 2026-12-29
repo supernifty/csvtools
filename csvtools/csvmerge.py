@@ -49,13 +49,13 @@ def process(csvs, union, delimiter, default_value, filename):
                      csvs[idx],
                      len(drop),
                      ' '.join(list(drop)))
-        lines = 0
-        for lines, row in enumerate(handle):
-            if len(row) == 0:
-              logging.warn('processing %s: empty row. continuing...', csvs[idx])
-              break
-            elif len(row) < len(headers_list[idx]):
-              row += [""] * (len(headers_list[idx]) - len(row))
+        written = 0
+        for row in handle:
+            if not row:
+                logging.warning('processing %s: skipping empty row at line %i', csvs[idx], handle.line_num)
+                continue
+            if len(row) < len(headers_list[idx]):
+                row += [""] * (len(headers_list[idx]) - len(row))
             outline = []
             for val in output_cols: # each colname to include
                 if val == filename:
@@ -65,7 +65,8 @@ def process(csvs, union, delimiter, default_value, filename):
                 else:
                   outline.append(default_value) # no value
             out.writerow(outline)
-        logging.info('processing %s: wrote %i lines', csvs[idx], lines + 1)
+            written += 1
+        logging.info('processing %s: wrote %i lines', csvs[idx], written)
 
 def main():
     '''
