@@ -88,6 +88,9 @@ def process(
 
     logging.info('read %i lines from first file', lines + 1)
 
+    if inner:
+      common_keys = set(rows)
+
     for key, fh, fh_pos in zip(keys[1:], fhs[1:], range(1, len(keys))): # each subsequent file and the index key
       lines = 0
       keys_seen = collections.defaultdict(int)
@@ -128,16 +131,17 @@ def process(
         else:
           logging.debug('key %s not found on line %i with column number %s', val_of_interest, lines + 1, key_pos)
           extra.append({headers[fh_pos][row_num]: row[row_num] for row_num in range(len(row))})
+      if inner:
+        common_keys.intersection_update(keys_seen)
       logging.info('read %i lines', lines + 1)
 
     out = csv.writer(sys.stdout, delimiter=delimiter)
     out.writerow(out_headers)
     written = 0
     for lines, row_key in enumerate(key_order): # keep same order from first file #rows.keys()):
+      if inner and row_key not in common_keys:
+        continue
       for row in rows[row_key]:
-        if inner and len(set(row)) != len(set(out_headers)):
-          logging.debug('skipped line %i since not all files have matching records (%i columns vs %i expected)', lines + 1, len(row), len(out_headers))
-          continue
         out_row = [row.get(column, '') for column in out_headers]
         out.writerow(out_row)
         written += 1
