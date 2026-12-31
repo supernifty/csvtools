@@ -5,7 +5,6 @@
 '''
 
 import argparse
-import collections
 import csv
 import logging
 import sys
@@ -13,12 +12,17 @@ import sys
 def main(delimiter, fh, out):
   logging.info('starting...')
 
-  reader = csv.DictReader(fh, delimiter=delimiter)
-  writer = csv.DictWriter(out, delimiter=delimiter, fieldnames=reader.fieldnames)
-  writer.writeheader()
+  reader = csv.reader(fh, delimiter=delimiter)
+  writer = csv.writer(out, delimiter=delimiter)
+  header = next(reader, None)
+  if header is None:
+    return
+  writer.writerow(header)
   seen = set()
   for row in reader:
-    items = tuple([row[x] for x in sorted(row.keys())])
+    if not row:
+      continue
+    items = tuple(row)
     if items in seen:
       continue
     seen.add(items)
